@@ -1,0 +1,114 @@
+{
+  "title": "Vacancy Window",
+  "search": "Compare Canadian job vacancies, vacancy rates and offered wages",
+  "desc": "Compare job vacancy rates, open positions and average offered hourly wages across Canadian provinces, territories and economic regions.",
+  "eyebrow": "Job Vacancy and Wage Survey",
+  "intro": "Choose two places to compare the positions employers reported trying to fill. Provincial monthly figures and regional quarterly figures each have their own reference periods.",
+  "groups": {
+    "quarterly": {
+      "label": "Quarterly · economic regions and provinces",
+      "metrics": [
+        {
+          "name": "Job vacancies",
+          "unit": "jobs"
+        },
+        {
+          "name": "Job vacancy rate",
+          "unit": "%"
+        },
+        {
+          "name": "Payroll employees",
+          "unit": "employees"
+        },
+        {
+          "name": "Average offered hourly wage",
+          "unit": "$/hour"
+        }
+      ],
+      "table": "14100441"
+    },
+    "monthly": {
+      "label": "Monthly · provinces and territories",
+      "metrics": [
+        {
+          "name": "Job vacancies",
+          "unit": "jobs"
+        },
+        {
+          "name": "Job vacancy rate",
+          "unit": "%"
+        },
+        {
+          "name": "Payroll employees",
+          "unit": "employees"
+        }
+      ],
+      "table": "14100371"
+    }
+  },
+  "summary": "Statistics Canada Job Vacancy and Wage Survey tables 14-10-0371-01 (monthly) and 14-10-0441-01 (quarterly).",
+  "method": "Vacancies are unfilled positions for which employers are actively recruiting. The vacancy rate is the share of filled and vacant jobs that are vacant. The offered wage is an average across openings, in Canadian dollars per hour. These figures are unadjusted for seasonality, so compare the same month or quarter across years. Published estimates can be revised.",
+  "note": "Quality flags accompany individual estimates. A means excellent, B very good, C good, D acceptable, E use with caution and F too unreliable to publish. Missing or suppressed observations are shown as unavailable. Provincial and economic-region estimates may cover the same territory.",
+  "sources": [
+    {
+      "name": "Statistics Canada · monthly provincial table",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410037101"
+    },
+    {
+      "name": "Statistics Canada · quarterly regional table",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410044101"
+    },
+    {
+      "name": "Statistics Canada Open Licence",
+      "url": "https://www.statcan.gc.ca/en/reference/licence"
+    }
+  ],
+  "related": [
+    {
+      "name": "EI Desk · regional benefit characteristics",
+      "url": "https://coolcode.ca/eidesk/"
+    },
+    {
+      "name": "Field note · Halifax and Lower Mainland job offers",
+      "url": "https://coolcode.ca/field-notes/halifax-lower-mainland-job-offers/"
+    }
+  ],
+  "presets": [
+    {
+      "slug": "halifax-lower-mainland-offered-wages",
+      "title": "Average offered hourly wages in Halifax and the Lower Mainland",
+      "group": "quarterly",
+      "a": "24",
+      "b": "81",
+      "metric": 3,
+      "detail": "Halifax is an economic region in Nova Scotia. Lower Mainland–Southwest includes Vancouver and surrounding communities. Each figure averages the mix of jobs open in that region."
+    },
+    {
+      "slug": "ontario-quebec-vacancy-rates",
+      "title": "Job vacancy rates in Ontario and Quebec",
+      "group": "monthly",
+      "a": "7",
+      "b": "6",
+      "metric": 1,
+      "detail": "Read the rate beside the count of open positions. Ontario and Quebec have different-sized labour markets, so vacancy counts alone answer a different question."
+    },
+    {
+      "slug": "toronto-montreal-offered-wages",
+      "title": "Average offered hourly wages in Toronto and Montréal",
+      "group": "quarterly",
+      "a": "50",
+      "b": "37",
+      "metric": 3,
+      "detail": "These are survey economic regions. The offered-wage measure describes vacancies and the mix of roles available, rather than wages earned by all workers."
+    }
+  ],
+  "tags": [
+    "jobs",
+    "wages",
+    "vacancies",
+    "Statistics Canada",
+    "employment"
+  ],
+  "icon": "chart-no-axes-combined",
+  "unit": "regional observations"
+}

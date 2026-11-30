@@ -1,16 +1,42 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "vacancywindow",
+  "title": "Vacancy Window",
+  "description": "Compare job vacancy rates, open positions and average offered hourly wages across Canadian provinces, territories and economic regions.",
+  "category": "explorers",
+  "tags": [
+    "jobs",
+    "wages",
+    "vacancies",
+    "Statistics Canada",
+    "employment"
+  ],
+  "icon": "chart-no-axes-combined",
+  "url": "/vacancywindow/",
+  "source": "https://github.com/jsdyer/vacancywindow",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Statistics Canada Job Vacancy and Wage Survey tables 14-10-0371-01 (monthly) and 14-10-0441-01 (quarterly).",
+    "cadence": "Weekly",
+    "probes": [
+      {
+        "url": "https://coolcode.ca/vacancywindow/data/index.json",
+        "label": "Official tables checked",
+        "path": [
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "regional observations"
+        }
+      }
+    ]
+  },
+  "result_directory": {
+    "path": "results/",
+    "title": "Compare Canadian job vacancies, vacancy rates and offered wages"
   }
 }
