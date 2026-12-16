@@ -24,4 +24,6 @@ Run `python3 scripts/refresh.py` to collect the official sources without an API 
 
 Run `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests -v` and `python3 scripts/build.py`. Serve the offline-built site with `python3 -m http.server --directory dist 8000`. For the phone-width browser test, install `tests/browser-requirements.txt` and Playwright Chromium, then run `python3 tests/browser_smoke.py`. Push to main to publish the validated site with GitHub Pages. Each curated result has a stable canonical URL and a sitemap entry.
 
+The collector checks every area and published period for all requested measures, including withheld values. It compares the area name, geographic identifier where provided and series vectors against the prior release. If areas, series or historical periods disappear or change identity, review the Statistics Canada release and saved comparison links before replacing the snapshot.
+
 All region selections stay in the browser and can be shared through the URL. The pages include CoolCode's standard visit counter. Official-source links open external sites.

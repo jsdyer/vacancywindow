@@ -17,7 +17,7 @@ RATINGS = {'', 'A', 'B', 'C', 'D', 'E', 'F', 'x', '..', '...'}
 
 def parse_table(content, key, spec):
     metrics = [m['name'] for m in spec['metrics']]
-    periods, areas = {}, {}
+    periods, areas, series = {}, {}, {}
     table = spec['table']
     with ZipFile(BytesIO(content)) as archive, archive.open(table + '.csv') as raw:
         reader = csv.DictReader(TextIOWrapper(raw, encoding='utf-8-sig'))
@@ -34,7 +34,16 @@ def parse_table(content, key, spec):
             label = r['GEO']
             if r['DGUID'].startswith('2021S') and label in ('Yukon', 'Northwest Territories', 'Nunavut', 'Prince Edward Island'):
                 label += ' (economic region)'
-            record = areas.setdefault(area, {'name': label, 'rows': {}})
+            # Coordinates drive bookmarked comparisons. Check the source series
+            # independently, including combined regions with no published DGUID.
+            vector = r['VECTOR'].strip()
+            if not area.isdigit() or not label.strip() or not vector:
+                raise ValueError('Missing geography or series identifier')
+            record = areas.setdefault(area, {'name': label, 'dguid': r['DGUID'], 'vectors': {}, 'rows': {}})
+            if (record['dguid'] != r['DGUID']
+                    or record['vectors'].setdefault(name, vector) != vector
+                    or series.setdefault(vector, (area, name)) != (area, name)):
+                raise ValueError(f'Inconsistent source identity for {area} / {name}')
             quality = r['STATUS'].strip()
             if record['name'] != label or r['UOM'] != UNITS[name] or r['SCALAR_FACTOR'] != 'units' or quality not in RATINGS:
                 raise ValueError(f'Unexpected geography, units or quality for {r["VECTOR"]}')
@@ -52,6 +61,8 @@ def parse_table(content, key, spec):
             row[i] = [value, quality]
     if len(areas) < (14 if key == 'monthly' else 70) or len(periods) < 12:
         raise ValueError('Incomplete coverage')
+    if any(a['rows'].keys() != periods.keys() for a in areas.values()):
+        raise ValueError('Missing area-period observations')
     if any(None in row for a in areas.values() for row in a['rows'].values()):
         raise ValueError('Incomplete measurement set')
     return {'periods': periods, 'areas': areas}

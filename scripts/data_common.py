@@ -32,8 +32,18 @@ def publish(groups):
         path = DATA / (key + '.json')
         if path.exists():
             previous = json.loads(path.read_text())
-            if max(previous['periods']) > max(group['periods']) or len(group['areas']) < 0.9 * len(previous['areas']):
-                raise ValueError(f'Coverage regressed for {key}')
+            if not previous['periods'].keys() <= group['periods'].keys():
+                raise ValueError(f'Historical periods missing for {key}')
+            for code, prior in previous['areas'].items():
+                current = group['areas'].get(code)
+                if current is None:
+                    raise ValueError(f'Missing area {key} / {code}')
+                # Old editions recorded only the label. Each new download
+                # also preserves the source series IDs for subsequent checks.
+                if (prior['name'] != current['name']
+                        or prior.get('dguid') and prior['dguid'] != current['dguid']
+                        or not prior.get('vectors', {}).items() <= current['vectors'].items()):
+                    raise ValueError(f'Review changed area or series identity for {key} / {code}')
         count = sum(len(a['rows']) for a in group['areas'].values())
         index['count'] += count
         index['groups'][key] = {'count': count, 'areas': len(group['areas']), 'periods': len(group['periods']),
