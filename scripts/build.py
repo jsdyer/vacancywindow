@@ -93,6 +93,14 @@ def main():
     index = json.loads((DATA / 'index.json').read_text())
     shutil.copytree(ROOT / 'web', DIST, dirs_exist_ok=True)
     (DIST / 'config.json').write_text(json.dumps(C, ensure_ascii=False))
+    # Fixed local asset. No visitor's selection is sent to the collector.
+    quarter = groups['quarterly']
+    period = max(quarter['periods'])
+    rate = C['groups']['quarterly']['metrics'].index({'name':'Job vacancy rate', 'unit':'%'})
+    context = {'period':period, 'rates':[
+        [a['dguid'], a['name'], *a['rows'][period][rate]]
+        for a in quarter['areas'].values() if a['dguid']]}
+    (DIST / 'data' / 'wage-context.json').write_text(json.dumps(context, ensure_ascii=False))
     p = C['presets'][0]
     controls = ''.join(f'<label>{label}<select id="{id}" disabled></select></label>' for id,label in (
         ('group','Dataset'),('period','Reference period'),('a','First area'),('b','Second area'),('measure','Measure')))
@@ -102,7 +110,7 @@ def main():
         '<p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></small></p>'
         f'{postal}<section><h2>Compare two areas</h2><form class="controls">{controls}</form><p id="status" role="status"></p>'
         f'<div id="output">{example}</div><noscript><p>Enable JavaScript to change the comparison. Saved comparisons below open as ordinary pages.</p></noscript>'
-        f'</section><section><h2>Saved comparisons</h2>{results_links("results/")}</section><p class="checked">Sources checked {escape(index["checked_at"][:10])}. Selections stay in this browser.</p>')
+        f'</section><section><h2>Saved comparisons</h2>{results_links("results/")}</section><p class="checked">Sources checked {escape(index["checked_at"][:10])}. Wage Window links share the selected places and any occupation code you brought over.</p>')
     render_page('',C['search'],C['desc'],content,0,True)
     render_page('results/',C['search']+' · saved comparisons',C['desc'],
         f'<a href="../">← {escape(C["title"])}</a><h1>Saved comparisons</h1><p>{escape(C["desc"])}</p>{results_links("")}',1)

@@ -27,3 +27,14 @@ class SavedResults(unittest.TestCase):
             data=json.loads((build.DATA/(group+'.json')).read_text())
             dates={d for area in data['areas'].values() for d in area['rows']}
             self.assertEqual(set(data['periods']),dates)
+
+    def test_context_matches_the_same_quarter_and_quality_flags(self):
+        build.main()
+        source=json.loads((build.DATA/'quarterly.json').read_text())
+        context=json.loads((build.DIST/'data/wage-context.json').read_text())
+        period=max(source['periods'])
+        self.assertEqual(context['period'],period)
+        rate=next(i for i,m in enumerate(build.C['groups']['quarterly']['metrics']) if m['name']=='Job vacancy rate')
+        self.assertEqual(context['rates'],[[a['dguid'],a['name'],*a['rows'][period][rate]]
+            for a in source['areas'].values() if a['dguid']])
+        self.assertEqual(len(context['rates']),len({row[0] for row in context['rates']}))

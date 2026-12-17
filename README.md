@@ -4,6 +4,7 @@ Compare job vacancy rates, open positions and average offered hourly wages acros
 
 <!-- coolcode:guide -->
 Choose monthly provincial and territorial vacancy rates or quarterly economic-region wages. Compare the same month or quarter in earlier years and keep the letter quality flags beside each estimate. The average offered wage covers openings and does not measure pay for everyone currently employed.
+Follow both areas into Wage Window to pick an occupation. If you arrived from Wage Window, the return link keeps your occupation code even when you change areas.
 <!-- /coolcode:guide -->
 
 ## Sources and definitions
@@ -16,7 +17,15 @@ Quality flags accompany individual estimates. A means excellent, B very good, C 
 - [Statistics Canada · quarterly regional table](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410044101)
 - [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence)
 
+## Compare wages by occupation
+
+[Compare Toronto and Montréal](https://coolcode.ca/vacancywindow/?group=quarterly&a=50&b=37&metric=3). Where both places match Job Bank geography codes, the link below the cards opens [Wage Window](https://coolcode.ca/wagewindow/) with both places selected. Each Job Bank estimate has its own reference period. A survey area that combines multiple economic regions has no direct counterpart. PEI and each territory correspond to a single Job Bank economic region.
+
+The build derives `dist/data/wage-context.json` from the latest published quarter in the local snapshot. It provides geographic identifiers, names, vacancy rates and quality flags. Wage Window can use the snapshot without sending user input. A link from Wage Window opens the given quarter by matching the full economic-region or national/provincial code to the survey DGUID. A missing quarter or an incomplete or ambiguous match produces an explicit message.
+
 ## Expand or customize
+
+To support another census edition, review the DGUID rules in both tools’ `web/model.mjs` and verify the area pairs before adding new prefixes. Check the generated file against the quarterly table with `tests/test_build.py`.
 
 Edit `config.json` to add a comparison under `presets`. Pick two area IDs from the matching checked-in `web/data/<group>.json`, the zero-based metric index from the group's configuration, and a unique URL slug. The interactive selectors use every available geography and observation period irrespective of the saved comparisons.
 
@@ -26,4 +35,4 @@ Run `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests -v` a
 
 The collector checks every area and published period for all requested measures, including withheld values. It compares the area name, geographic identifier where provided and series vectors against the prior release. If areas, series or historical periods disappear or change identity, review the Statistics Canada release and saved comparison links before replacing the snapshot.
 
-All region selections stay in the browser and can be shared through the URL. The pages include CoolCode's standard visit counter. Official-source links open external sites.
+The address contains your comparison settings after a change. The Wage Window link carries only the two public area codes and an optional five-digit occupation code. The pages include CoolCode's standard visit counter. Official-source links open external sites.

@@ -42,6 +42,24 @@ with TemporaryDirectory() as tmp:
         page.goto(url+'?metric=constructor&a=unknown')
         page.wait_for_function("document.querySelector('#measure').options.length > 0")
         assert page.locator('.cards article').count()==2
+        current=json.loads((ROOT/'dist/data/wage-context.json').read_text())['period']
+        query=f'?via=wagewindow&group=quarterly&period={current}&region=ER1250&other=ER5920&noc=31301'
+        page.goto(url+query)
+        page.locator('.wage-link a').wait_for()
+        assert page.locator('#measure option:checked').inner_text()=='Job vacancy rate'
+        assert page.locator('#a option:checked').inner_text()=='Halifax, Nova Scotia'
+        assert page.locator('#b option:checked').inner_text()=='Lower Mainland-Southwest, British Columbia'
+        assert page.locator('.wage-link a').get_attribute('href')=='https://coolcode.ca/wagewindow/?via=vacancywindow&region=ER1250&other=ER5920&noc=31301#wage-compare'
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.locator('#measure').select_option('3')
+        page.reload()
+        page.locator('.wage-link a').wait_for()
+        assert 'noc=31301' in page.locator('.wage-link a').get_attribute('href')
+        page.locator('#a').select_option(label='Toronto, Ontario')
+        page.wait_for_function("document.querySelector('.wage-link a')?.href.includes('region=ER3530')")
+        page.goto(url+query.replace('ER5920','ER0000'))
+        page.wait_for_function("document.querySelector('#status').textContent.includes('unavailable')")
+        assert page.locator('#output article, .wage-link a').count()==0
         assert not errors,errors
         browser.close()
         server.shutdown()

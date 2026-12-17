@@ -1,8 +1,10 @@
-import {optionsFor,formatCell,previousDates} from './model.mjs';
+import {optionsFor,formatCell,previousDates,surveyPair,wageLink} from './model.mjs';
 const el = id => document.getElementById(id);
 const node = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
 const ids = ['group','period','a','b','measure'];
 const params = new URLSearchParams(location.search);
+const fromWages = params.get('via')==='wagewindow';
+const noc = (fromWages || params.get('via')==='jobbank') && /^\d{5}$/.test(params.get('noc')) ? params.get('noc') : null;
 let config, request = 0;
 const cache = new Map();
 async function load(url) {
@@ -28,6 +30,7 @@ function drawTable(caption, headings, rows) {
 }
 async function render(changed) {
   const stamp = ++request;
+  if(fromWages || changed) el('output').replaceChildren();
   const first = config.presets[0];
   const key = optionsFor(config.groups, changed ? el('group').value : params.get('group'),first.group);
   select('group', Object.entries(config.groups).map(([k,v])=>[k,v.label]),key);
@@ -40,8 +43,10 @@ async function render(changed) {
   const defaultPair = config.presets.find(p=>p.group===key) || first;
   const starting = !changed;
   const read = (id,param=id) => starting ? params.get(param) : el(id).value;
+  const linked = starting && fromWages;
+  const pair = linked && key==='quarterly' ? surveyPair(data.areas,params) : null;
   const keys = ['a','b'].map((id,i)=>{
-    const previous = changed === 'group' && config.groups[key].table ? null : read(id);
+    const previous = pair ? pair[i] : changed === 'group' && config.groups[key].table ? null : read(id);
     const code = optionsFor(data.areas,previous,defaultPair[id] in data.areas ? defaultPair[id] : areas[i][0]);
     select(id,areaOptions,code); return code;
   });
@@ -51,11 +56,16 @@ async function render(changed) {
   const requested = read('measure','metric');
   const isValid = /^\d+$/.test(requested ?? '') && Number(requested) < metrics.length;
   const defaultMetric = metrics[defaultPair.metric] ? defaultPair.metric : 0;
-  const selected = String(isValid && changed !== 'group' ? Number(requested) : defaultMetric);
+  const rate = metrics.findIndex(m=>m.name==='Job vacancy rate' && m.unit==='%');
+  const selected = String(linked && rate>=0 ? rate : isValid && changed !== 'group' ? Number(requested) : defaultMetric);
   select('measure',metrics.map((item,i)=>[String(i),item.name]),selected);
   const measure=metrics[selected];
   const byArea=keys.map(k=>data.areas[k]);
   const content = el('output'); content.replaceChildren();
+  if(linked && (!pair || rate<0 || !noc || chosen!==params.get('period'))) {
+    el('status').textContent='The linked places or quarter are unavailable. Choose a new comparison above.';
+    return;
+  }
   const date=node('p',data.periods[chosen]+' · '+measure.name); date.className='date';
   const cards=node('div',''); cards.className='cards';
   for (const area of byArea) {
@@ -64,7 +74,16 @@ async function render(changed) {
   }
   const names=byArea.map(a=>a.name);
   const values=(d,i,unit)=>byArea.map(a=>formatCell(a.rows[d]?.[i],unit));
-  content.append(date,cards,drawTable('All measures for '+data.periods[chosen],['Measure',...names],
+  content.append(date,cards);
+  const next=wageLink(byArea,noc);
+  if(next) {
+    const note=node('p',''); note.className='wage-link';
+    const link=node('a',noc?'Compare NOC '+noc+' in Wage Window →':'Choose an occupation in Wage Window →');
+    link.href=next; link.referrerPolicy='no-referrer';
+    note.append(link,node('small','Vacancy figures cover all occupations. Job Bank wages use their own reference periods.'));
+    content.append(note);
+  }
+  content.append(drawTable('All measures for '+data.periods[chosen],['Measure',...names],
     metrics.map((m,i)=>[m.name,...values(chosen,i,m.unit)])));
   const seasonal=Boolean(config.groups[key].table);
   const past=previousDates(data.periods,chosen,seasonal);
@@ -74,11 +93,16 @@ async function render(changed) {
   if(changed) {
     const url = new URL(location.href);
     url.search = new URLSearchParams({group:key,period:chosen,a:keys[0],b:keys[1],metric:selected});
+    if(noc) {
+      url.searchParams.set('via','jobbank');
+      url.searchParams.set('noc',noc);
+    }
     history.replaceState(null,'',url);
   }
 }
 function failed() { el('status').textContent='The selected table could not be loaded. Open a saved comparison below or reload this page.'; }
 try {
+  if(fromWages) el('output').replaceChildren();
   config=await load('./config.json'); await render('');
   for(const id of ids) el(id).addEventListener('change',()=>render(id).catch(failed));
 } catch { failed(); }
