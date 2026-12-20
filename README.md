@@ -7,6 +7,12 @@ Choose monthly provincial and territorial vacancy rates or quarterly economic-re
 Follow both areas into Wage Window to pick an occupation. If you arrived from Wage Window, the return link keeps your occupation code even when you change areas.
 <!-- /coolcode:guide -->
 
+## Compare the same season
+
+Choose **Year by year** to compare one calendar month or quarter across all available years. Each row selects that period for both areas and updates the shareable address. **Latest** returns to the newest published period for the chosen dataset. Both sets of bars start at zero and use the same maximum. Read the printed values and quality flags for zeroes or missing observations.
+
+Each area also shows the current estimate minus the estimate one year earlier when both are available. Vacancy rates use percentage points. A difference between two survey estimates does not establish statistical significance.
+
 ## Sources and definitions
 
 Vacancies are unfilled positions for which employers are actively recruiting. The vacancy rate is the share of filled and vacant jobs that are vacant. The offered wage is an average across openings, in Canadian dollars per hour. These figures are unadjusted for seasonality, so compare the same month or quarter across years. Published estimates can be revised.

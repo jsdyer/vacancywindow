@@ -24,11 +24,28 @@ with TemporaryDirectory() as tmp:
         page.goto(url)
         page.wait_for_function("document.querySelector('#a').options.length > 10")
         assert page.locator('.cards article').count()==2
+        latest=page.locator('#period').input_value()
+        earlier=page.locator('#season .season-row').nth(1)
+        chosen=earlier.get_attribute('data-date')
+        assert chosen < latest and chosen[-2:]==latest[-2:]
+        page.locator('#jump').click()
+        earlier.press('Enter')
+        page.wait_for_function("document.querySelector('#period').value === '"+chosen+"'")
+        assert 'period='+chosen in page.url
+        assert earlier.get_attribute('aria-pressed')=='true'
+        assert earlier.evaluate('e=>e===document.activeElement')
+        assert page.locator('.cards strong').all_text_contents()==earlier.locator('span').all_text_contents()
+        page.reload()
+        page.wait_for_function("document.querySelector('#period').value === '"+chosen+"'")
+        page.locator('#latest').click()
+        page.wait_for_function("document.querySelector('#period').value === '"+latest+"'")
+        assert page.locator('#latest').is_disabled()
         other=list(cfg['groups'])[1]
         page.locator('#group').select_option(other)
         page.wait_for_function("location.search.includes('group='+document.querySelector('#group').value)")
         page.locator('#a').select_option(index=5)
         page.wait_for_function("new URLSearchParams(location.search).get('a') === document.querySelector('#a').value")
+        assert page.locator('#season .credit a').get_attribute('href').endswith(cfg['groups'][other]['table']+'01')
         assert page.locator('.cards h3').first.inner_text()==page.locator('#a option:checked').inner_text()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         folder=ROOT/'browser-checks'

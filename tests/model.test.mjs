@@ -36,3 +36,30 @@ test('Monthly provincial and single-region geographies have explicit scope',()=>
   assert.equal(wageRegion(''),null);
   assert.equal(wageRegion('region1250'),null);
 });
+
+import {sameSeasonSeries,yearChange} from '../web/model.mjs';
+test('the chart keeps only matching seasons, scales both areas together and preserves missing estimates', () => {
+  const periods = {'2025-04':'2025 Q2','2026-04':'2026 Q2','2025-07':'2025 Q3'};
+  const a = {rows:{'2025-04':[[null,'F']],'2025-07':[[99,'A']],'2026-04':[[12,'E']]}};
+  const b = {rows:{'2026-04':[[0,'A']]}};
+  const series = sameSeasonSeries(periods,'2025-04',[a,b],0);
+  assert.equal(series.max,12);
+  assert.deepEqual(series.rows, [
+    {date:'2026-04',label:'2026 Q2',cells:[[12,'E'],[0,'A']]},
+    {date:'2025-04',label:'2025 Q2',cells:[[null,'F'],undefined]}
+  ]);
+  assert.equal(sameSeasonSeries(periods,'2026-04',[b,b],0).max,0);
+});
+
+test('year changes use the exact prior year, percentage points and cent precision', () => {
+  const area={rows:{
+    '2026-07':[[2.8,'C'],[30.65,'A'],[185,'B'],[0,'A']],
+    '2025-07':[[2.3,'A'],[31.25,'B'],[185,'B'],[null,'F']],
+    '2023-07':[[4.9,'A']]
+  }};
+  assert.deepEqual(yearChange(area,'2026-07',0,'%'),{delta:'+0.5 percentage points',prior:'2025-07',base:'2.3% [A]'});
+  assert.equal(yearChange(area,'2026-07',1,'$/hour').delta,'−CA$0.60/h');
+  assert.equal(yearChange(area,'2026-07',2,'jobs').delta,'Unchanged');
+  assert.equal(yearChange(area,'2026-07',3,'jobs'),null);
+  assert.equal(yearChange(area,'2025-07',0,'%'),null);
+});

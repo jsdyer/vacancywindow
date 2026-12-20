@@ -1,4 +1,4 @@
-import {optionsFor,formatCell,previousDates,surveyPair,wageLink} from './model.mjs';
+import {optionsFor,formatCell,previousDates,surveyPair,wageLink,sameSeasonSeries,yearChange} from './model.mjs?v=street';
 const el = id => document.getElementById(id);
 const node = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
 const ids = ['group','period','a','b','measure'];
@@ -28,9 +28,55 @@ function drawTable(caption, headings, rows) {
   }
   wrap.append(table); return wrap;
 }
+function trendChart(data, chosen, areas, key, selected, measure) {
+  const {rows, max} = sameSeasonSeries(data.periods, chosen, areas, selected);
+  const block = node('section','');
+  block.id = 'season';
+  block.tabIndex = -1;
+  const heading = node('div', ''); heading.className='heading';
+  const back = node('a', 'Edit areas ↑'); back.href='#a';
+  heading.append(node('h2', 'Year by year'),back);
+  const group = config.groups[key];
+  const season = data.periods[chosen].replace(/\d{4}/,'').trim();
+  const info = node('p', measure.name+' · '+season+' only. Choose a row to show that period above.');
+  const legend = node('div',''); legend.className='legend';
+  legend.append(node('span','Year'), ...areas.map(area=>node('strong', area.name)));
+  block.append(heading, info, legend);
+  for (const {date,label,cells} of rows) {
+    const row = node('button',''); row.type='button'; row.className='season-row';
+    row.dataset.date=date;
+    row.setAttribute('aria-pressed',String(date===chosen));
+    row.setAttribute('aria-label', [label, ...cells.map((cell,i)=>areas[i].name+' '+formatCell(cell,measure.unit))].join(', '));
+    row.append(node('strong', date.slice(0,4)));
+    for (const cell of cells) {
+      const reading=node('span',formatCell(cell,measure.unit));
+      if(Number.isFinite(cell?.[0]) && max>0)
+        reading.style.setProperty('--length', Math.max(0,100*cell[0]/max)+'%');
+      row.append(reading);
+    }
+    row.addEventListener('click',()=>{
+      if (el('period').value===date) return;
+      el('period').value=date;
+      render('season').catch(failed);
+    });
+    block.append(row);
+  }
+  const source = config.sources.find(s=>s.url.includes('pid='+group.table));
+  const credit=node('p','Both areas use the same scale from zero to the largest estimate. Read the labels for zeroes and missing values. ');
+  credit.className='credit';
+  if(source){
+    const link=node('a',source.name); link.href=source.url;
+    credit.append(link);
+  }
+  block.append(credit);
+  return block;
+}
+
 async function render(changed) {
   const stamp = ++request;
-  if(fromWages || changed) el('output').replaceChildren();
+  el('latest').disabled=true;
+  el('jump').hidden=true;
+  if(changed !== 'season' && (fromWages || changed)) el('output').replaceChildren();
   const first = config.presets[0];
   const key = optionsFor(config.groups, changed ? el('group').value : params.get('group'),first.group);
   select('group', Object.entries(config.groups).map(([k,v])=>[k,v.label]),key);
@@ -70,19 +116,33 @@ async function render(changed) {
   const cards=node('div',''); cards.className='cards';
   for (const area of byArea) {
     const card=node('article',''); card.append(node('h3',area.name),node('strong',formatCell(area.rows[chosen]?.[selected],measure.unit)));
+    const change = yearChange(area,chosen,selected,measure.unit);
+    if (change) {
+      const delta=node('p',change.delta);
+      delta.append(node('small','From '+change.base+' in '+data.periods[change.prior]));
+      card.append(delta);
+    }
     cards.append(card);
   }
   const names=byArea.map(a=>a.name);
   const values=(d,i,unit)=>byArea.map(a=>formatCell(a.rows[d]?.[i],unit));
   content.append(date,cards);
+  const note=node('p','Letters show the quality of each estimate. ');
+  note.className='key';
+  const flags=node('a','Read the quality guide'); flags.href='#sources';
+  note.append(flags); content.append(note);
+  el('latest').disabled=chosen===dates[0];
+  el('jump').hidden=false;
+  const timeline=trendChart(data,chosen,byArea,key,selected,measure);
   const next=wageLink(byArea,noc);
   if(next) {
     const note=node('p',''); note.className='wage-link';
-    const link=node('a',noc?'Compare NOC '+noc+' in Wage Window →':'Choose an occupation in Wage Window →');
+    const link=node('a',noc?'Compare NOC '+noc+' in Wage Window →':'Choose an occupation in Wage Window →');
     link.href=next; link.referrerPolicy='no-referrer';
     note.append(link,node('small','Vacancy figures cover all occupations. Job Bank wages use their own reference periods.'));
     content.append(note);
   }
+  content.append(timeline);
   content.append(drawTable('All measures for '+data.periods[chosen],['Measure',...names],
     metrics.map((m,i)=>[m.name,...values(chosen,i,m.unit)])));
   const seasonal=Boolean(config.groups[key].table);
@@ -90,6 +150,10 @@ async function render(changed) {
   if (past.length) content.append(drawTable(measure.name+(seasonal?' in the same season':' in earlier periods'),
       ['Reference period',...names],past.map(d=>[data.periods[d],...values(d,selected,measure.unit)])));
   el('status').textContent = byArea[0] === byArea[1] ? 'Both selections show the same area.' : '';
+  if(changed === 'season') {
+    timeline.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+    el('status').textContent='Selected ' + data.periods[chosen] + '. ' + el('status').textContent;
+  }
   if(changed) {
     const url = new URL(location.href);
     url.search = new URLSearchParams({group:key,period:chosen,a:keys[0],b:keys[1],metric:selected});
@@ -104,5 +168,10 @@ function failed() { el('status').textContent='The selected table could not be lo
 try {
   if(fromWages) el('output').replaceChildren();
   config=await load('./config.json'); await render('');
+  el('latest').addEventListener('click',()=>{
+    el('period').selectedIndex=0;
+    el('period').focus();
+    render('period').catch(failed);
+  });
   for(const id of ids) el(id).addEventListener('change',()=>render(id).catch(failed));
 } catch { failed(); }

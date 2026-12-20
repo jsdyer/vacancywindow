@@ -75,8 +75,8 @@ def render_page(path, title, desc, body, depth, home=False):
     toolbar = '<header><a href="https://coolcode.ca/">CoolCode.ca</a><a href="' + rel + 'results/">Saved comparisons</a></header>'
     page = (f'<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{safe_title} | {escape(C["title"])}</title><meta name="description" content="{safe_desc}"><link rel="stylesheet" href="{style}">'
-            f'<link rel="canonical" href="{BASE}{path}"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>'
-            + ('<script type="module" src="./app.mjs"></script>' if home else '') + '</head>'
+            f'<link rel="stylesheet" href="{rel}market.css"><link rel="canonical" href="{BASE}{path}"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>'
+            + ('<script type="module" src="./app.mjs?v=street"></script>' if home else '') + '</head>'
             f'<body data-tool-id="{SLUG}"><a class="skip" href="#main">Skip to content</a>{toolbar}<main id="main">{body}'
             f'<section id="sources"><h2>Sources and interpretation</h2><p>{escape(C["method"])}</p><p>{escape(C["note"])}</p><ul>{links(C["sources"])}</ul></section>'
             f'<section><h2>Related reading</h2><ul>{links(C["related"])}</ul></section></main>'
@@ -102,15 +102,23 @@ def main():
         for a in quarter['areas'].values() if a['dguid']]}
     (DIST / 'data' / 'wage-context.json').write_text(json.dumps(context, ensure_ascii=False))
     p = C['presets'][0]
-    controls = ''.join(f'<label>{label}<select id="{id}" disabled></select></label>' for id,label in (
-        ('group','Dataset'),('period','Reference period'),('a','First area'),('b','Second area'),('measure','Measure')))
+    controls = (
+        '<label class="survey">Dataset<select id="group" disabled></select></label>'
+        '<label class="metric">Measure<select id="measure" disabled></select></label>'
+        '<div class="time"><label for="period">Reference period</label>'
+        '<div class="step"><select id="period" disabled></select><button type="button" id="latest" disabled>Latest</button></div></div>'
+        '<label class="place first">First area<select id="a" disabled></select></label>'
+        '<label class="place second">Second area<select id="b" disabled></select></label>')
     postal = ('<p><a href="' + C['sources'][0]['url'] + '">Find my EI region by postal code on Canada.ca ↗</a></p>') if SLUG=='eidesk' else ''
     example = reading(groups[p['group']],p)
-    content = (f'<p class="eyebrow">{escape(C["eyebrow"])}</p><h1>{escape(C["title"])}</h1><p class="lead">{escape(C["intro"])}</p>'
-        '<p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></small></p>'
-        f'{postal}<section><h2>Compare two areas</h2><form class="controls">{controls}</form><p id="status" role="status"></p>'
+    content = (
+        f'<div class="street"><p class="eyebrow">{escape(C["eyebrow"])}</p><h1>{escape(C["title"])}</h1>'
+        '<p class="lead">Compare job openings, vacancy rates and offered wages in two parts of Canada.</p></div>'
+        f'{postal}<section class="desk"><div class="heading"><h2>Compare two areas</h2><a id="jump" href="#season" hidden>Year by year ↓</a></div>'
+        f'<form class="controls">{controls}</form><p id="status" role="status"></p>'
         f'<div id="output">{example}</div><noscript><p>Enable JavaScript to change the comparison. Saved comparisons below open as ordinary pages.</p></noscript>'
-        f'</section><section><h2>Saved comparisons</h2>{results_links("results/")}</section><p class="checked">Sources checked {escape(index["checked_at"][:10])}. Wage Window links share the selected places and any occupation code you brought over.</p>')
+        '</section><p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></small></p>'
+        f'<section><h2>Saved comparisons</h2>{results_links("results/")}</section><p class="checked">Sources checked {escape(index["checked_at"][:10])}. Wage Window links share the selected places and any occupation code you brought over.</p>')
     render_page('',C['search'],C['desc'],content,0,True)
     render_page('results/',C['search']+' · saved comparisons',C['desc'],
         f'<a href="../">← {escape(C["title"])}</a><h1>Saved comparisons</h1><p>{escape(C["desc"])}</p>{results_links("")}',1)

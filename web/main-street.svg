@@ -1,0 +1,113 @@
+<svg viewBox="0 0 1200 248" xmlns="http://www.w3.org/2000/svg">
+  <title>At work on the high street</title>
+  <defs>
+    <pattern id="glass" width="13" height="15" patternUnits="userSpaceOnUse">
+      <rect width="9" height="11" fill="#486399"/>
+      <path fill="#738dc2" d="M0 0h9L0 10"/>
+    </pattern>
+    <pattern id="lights" width="11" height="13" patternUnits="userSpaceOnUse">
+      <rect width="7" height="8" fill="#ffe6af"/>
+      <rect y="6" width="7" height="2" fill="#ffa882"/>
+    </pattern>
+    <pattern id="stripes" width="28" height="20" patternUnits="userSpaceOnUse">
+      <path fill="#fff4d8" d="M0 0h14v20H0z"/>
+      <path fill="#f76552" d="M14 0h14v20H14z"/>
+    </pattern>
+    <pattern id="office" width="7" height="17" patternUnits="userSpaceOnUse">
+      <rect width="4" height="13" fill="#6e8fae"/>
+    </pattern>
+    <g id="elm">
+      <path d="M-10-15c-14-3-15-18-6-25C-18-62-4-73 5-69c10 4 9 15 10 26 15 13 5 33-8 32Z" fill="#246e73"/>
+      <path d="M-3-15c-20-3-15-17-9-25-2-16 1-30 11-30l5 35Z" fill="#72ae85"/>
+      <path stroke="#1a3156" fill="none" stroke-width="3" d="M0 0v-52M0-24l12-12M0-35l-10-9"/>
+    </g>
+    <g id="lamp" stroke="#243357" fill="none" stroke-width="3">
+      <path d="M0 0v-68q0-15 15-15h6"/>
+      <path d="M14-83h14" stroke-width="6" stroke-linecap="round"/>
+      <path d="M16-80h10" stroke="#fdae41"/>
+    </g>
+    <g id="delivery">
+      <path d="M0-31h55V-20h14l10 12v11H0z" fill="#f6b54c" stroke="#243357" stroke-width="2.5"/>
+      <path fill="#fff2cf" d="M4-27h47V-7H4z"/>
+      <path fill="#243357" d="M59-17h8l7 10H59zM1-3h53v4H1z"/>
+      <path stroke="#ef6650" stroke-width="3" d="M13-20h15m-9 6h5m-9-3h16M30-21h11v8H30z"/>
+      <g stroke="#243357" stroke-width="4" fill="#eaf4ea"><circle cx="14" cy="2" r="5"/><circle cx="65" cy="2" r="5"/></g>
+    </g>
+    <g id="door">
+      <path d="M0 0v-41a10 10 0 0 1 20 0V0z" fill="#293f69"/>
+      <rect x="2" y="-37" width="16" height="26" fill="#ffdca4"/>
+      <path d="M2-15 15-37H8L2-27" fill="#fff7dc"/>
+    </g>
+  </defs>
+  <circle cx="926" cy="109" r="87" fill="#ffc55d"/>
+  <g fill="#fff5dc">
+    <path d="M652 74h-65c0-11 8-13 15-11 7-23 34-21 40 1 11-4 16 3 16 10Z"/>
+    <path d="M989 47h-57c0-6 4-10 12-10 1-9 18-22 29-2 10-5 16 4 16 12Z"/>
+    <path d="M830 109h-83c2-6 8-9 16-9 5-17 25-17 31 0 17-7 27 1 36 9Z"/>
+    <path d="M1200 32h-53c0-6 8-14 16-12 3-11 21-16 27-1l10-2Z"/>
+  </g>
+  <g fill="none" stroke="#453764" stroke-width="2" stroke-linecap="round">
+    <path d="M677 32q7-1 11 5 3-7 10-8m-36 16q6 0 9 4 2-5 8-6m14 8q7 0 10 5 2-6 9-7"/>
+  </g>
+  <path d="M0 224h30v-8h42v10h32v-14h54v18h98v-10h18v-6h13v6h24v8h42v-13h76v6h17v-15h35v-6h13v7h16v-11h45v-12h18v-18h42v10h21v-30h54v-42h29v39h46v-20h26v22h19V99h34v55h20v-11h43v-46h23v14h18v-30h25v20h21v29h18v-10h23v-4h46V88h51v160H0z" fill="#9ab5cb"/>
+  <g stroke="#b25c4a" stroke-width="2" fill="none">
+    <path d="M738 160V30h11v130m-11-96 11-13m-11 40 11-13m-11 40 11-13m-11 40 11-13M700 42l42-21 120 21H700v10h162V42M741 21v-7"/>
+    <path d="M700 52l10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10"/>
+    <path d="M833 52v31m0 0-17 10h34Z" stroke="#343a61" stroke-width="1.6"/>
+    <path d="M815 93h37" stroke-width="5"/>
+    <path d="M696 53h27v12h-27z" fill="#bd6d57"/>
+  </g>
+  <path d="M921 198V80l15-8V62h37v8l14 5v122Z" fill="#6d87b0"/>
+  <rect x="928" y="81" width="55" height="102" fill="url(#office)"/>
+  <g stroke="#213358" stroke-width="3" stroke-linejoin="round">
+    <path d="M995 194V64h18V44h16V33h39v11h16v20h13v130z" fill="#344c7c"/>
+    <path d="M1048 33V6m0 11v16" stroke-width="3"/>
+    <path d="M1014 65h71v121h-71z" stroke="none" fill="url(#glass)"/>
+    <path d="M1024 70v112m48-112v112M1048 42v143" stroke="#97c9d5"/>
+    <path d="M1042 74h12v8h-12zM1018 114h8v10h-8zm54-24h8v10h-8z" fill="#ffca6f" stroke="none"/>
+    <path d="M862 227V112h26v-8h18v8h37v111" fill="#d86e55"/>
+    <path d="M876 125h51v72h-51z" fill="url(#lights)" stroke="none"/>
+    <path d="M687 227V117h91v110z" fill="#627bb4"/>
+    <path d="M682 120h101v9H682zM711 106h21v13h-21z" fill="#344873"/>
+    <path d="M703 135h63v80h-63z" fill="url(#glass)" stroke="none"/>
+    <path d="M615 229V174h19v-24l22 24v-24l23 24v-24l23 24v55" fill="#f7ae68"/>
+    <path d="M636 183h54v29h-54z" fill="url(#glass)" stroke="none"/>
+    <path d="M765 226V158h23v-12h24v12h22v69" fill="#eb945c"/>
+    <path d="M764 156h73v6h-73z" fill="#ffda8e"/>
+    <path d="M946 226v-93h84v93" fill="#fcbd6f"/>
+    <path d="M940 131h96v10h-96z" fill="#da6951"/>
+    <path d="M957 146h63v33h-63z" fill="url(#glass)" stroke="none"/>
+    <path d="M1036 226V114h104v112" fill="#f5826c"/>
+    <path d="M1029 107h118v10h-118z" fill="#ffcf79"/>
+    <path d="M1052 127h73v27h-73z" stroke="none" fill="url(#glass)"/>
+    <path d="M1038 181h102v45h-102z" fill="#253e68"/>
+    <path d="M1043 184h72v32h-72z" fill="#ffe8aa"/>
+    <path d="M1047 212l15-28h9l-15 28m16 0 15-28h6l-15 28" stroke="none" fill="#fff9e5"/>
+    <path d="M1074 166v56M1120 184h14v40h-14z" stroke="#32456c" fill="#99c7d4"/>
+    <path d="M1034 157h110l8 24h-126z" fill="url(#stripes)"/>
+    <path d="M1144 225V91h18V78h40v147z" fill="#466989"/>
+    <path d="M1155 100h45v96h-45z" stroke="none" fill="url(#lights)"/>
+    <path d="M837 225v-52h103v52" fill="#4b8783"/>
+    <path d="M833 169h110v8H833z" fill="#a4d4bf"/>
+  </g>
+  <use href="#door" x="791" y="226"/>
+  <use href="#door" x="849" y="226"/>
+  <use href="#door" x="877" y="226"/>
+  <use href="#door" x="905" y="226"/>
+  <use href="#door" x="969" y="226"/>
+  <use href="#door" x="994" y="226"/>
+  <path d="M0 225h1200v24H0Z" fill="#2c426a"/>
+  <path stroke="#cfdad6" stroke-width="2.2" stroke-dasharray="24 16" d="M0 241h1200"/>
+  <path stroke="#fcc381" stroke-width="4" d="M0 227h1200"/>
+  <use href="#lamp" transform="translate(580 227) scale(.7)"/>
+  <use href="#lamp" x="936" y="227"/>
+  <use href="#lamp" x="1159" y="227"/>
+  <use href="#elm" transform="translate(536 227) scale(.45)"/>
+  <use href="#elm" transform="translate(615 227) scale(.8)"/>
+  <use href="#elm" transform="translate(755 227) scale(.8)"/>
+  <use href="#elm" x="826" y="227"/>
+  <use href="#elm" x="1026" y="227"/>
+  <use href="#elm" transform="translate(1180 227) scale(1.2)"/>
+  <use href="#delivery" transform="translate(675 226) scale(.95)"/>
+  <use href="#delivery" transform="translate(983 228) scale(-.72 .72)"/>
+</svg>

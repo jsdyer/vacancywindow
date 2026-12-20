@@ -45,3 +45,29 @@ export function surveyPair(areas,params) {
     /^2021/.test(a.dguid) && wageRegion(a.dguid,true)===code));
   return matched.every(rows=>rows.length===1)?matched.map(rows=>rows[0][0]):null;
 }
+
+// Use the table's reference keys. A missing survey period is not zero.
+export function sameSeasonSeries(periods, chosen, areas, metric) {
+  const rows = Object.keys(periods)
+    .filter(date => date.slice(-2) === chosen.slice(-2))
+    .sort().reverse()
+    .map(date => ({date, label: periods[date], cells: areas.map(area => area.rows[date]?.[metric])}));
+  const max = Math.max(0, ...rows.flatMap(row => row.cells.map(cell =>
+    Number.isFinite(cell?.[0]) ? cell[0] : 0)));
+  return {rows, max};
+}
+
+export function yearChange(area, chosen, metric, unit) {
+  const year = Number(chosen.slice(0,4)) - 1;
+  const prior = year + chosen.slice(4);
+  const now = area.rows[chosen]?.[metric], then = area.rows[prior]?.[metric];
+  if (![now, then].every(cell => Number.isFinite(cell?.[0]) && cell[1] !== 'F')) return null;
+  const precision = unit === '%' ? 1 : unit === '$/hour' ? 2 : 0;
+  const scale = 10 ** precision;
+  const change = (Math.round(now[0] * scale) - Math.round(then[0] * scale)) / scale;
+  const magnitude = Math.abs(change);
+  const amount = unit === '%' ? magnitude.toFixed(1) + (magnitude === 1 ? ' percentage point' : ' percentage points')
+    : formatCell([magnitude],unit);
+  const delta = change === 0 ? 'Unchanged' : (change < 0 ? '−' : '+') + amount;
+  return {delta, prior, base: formatCell(then, unit)};
+}
